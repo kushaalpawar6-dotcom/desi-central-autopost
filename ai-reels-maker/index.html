@@ -22,6 +22,12 @@ main{max-width:820px;margin:auto}.top{display:flex;align-items:center;justify-co
 <section class="panel" id="freeBuilder">
  <div class="eyebrow">FREE · NO LOGIN · NO API KEY</div><h3>Free Reel Builder</h3>
  <p class="muted">Apni photos select karein, title likhein aur browser mein slideshow-style vertical reel export karein. Koi paid AI video service nahi.</p>
+
+ <div class="divider"></div>
+ <div class="field"><label>Free reel idea / topic</label><input id="localTopic" maxlength="140" placeholder="Example: 5 beautiful places in Chhattisgarh"></div>
+ <div class="grid"><div class="field"><label>Content type</label><select id="localCategory"><option value="general">Auto / General</option><option value="travel">Travel / Places</option><option value="facts">Facts / Education</option><option value="motivation">Motivation</option><option value="story">Storytelling</option><option value="business">Business / Product</option><option value="news">News / Update</option><option value="comedy">Comedy</option></select></div><div class="field"><label>Script language</label><select id="localLanguage"><option value="Hinglish">Hinglish</option><option value="Hindi">Hindi</option><option value="English">English</option></select></div></div>
+ <button class="secondary" id="localPlanBtn" style="width:100%;margin-top:12px">Create free script, caption & hashtags</button>
+ <div id="localPlan" class="status">This works offline in your browser using editable templates. No AI API is used.</div>
  <div class="field"><label>Reel title / main text</label><input id="freeTitle" maxlength="90" placeholder="Example: A beautiful evening in Durg"></div>
  <div class="field"><label>Photos (3–12 recommended)</label><input id="freePhotos" type="file" accept="image/*" multiple></div>
  <div class="field"><label>Optional background music (apni audio file)</label><input id="freeMusic" type="file" accept="audio/*"></div>
@@ -71,7 +77,31 @@ $("generateBtn").onclick=async()=>{
 };
 
 const freeFiles=()=>Array.from($("freePhotos").files||[]);
-$("freePhotos").onchange=()=>{const files=freeFiles();$("freePreview").textContent=files.length+" photo(s) selected. "+(files.length<3?"3 or more photos recommended.":"Ready to create your vertical reel.");$("freeDownload").classList.add("hide")};
+
+$("localPlanBtn").onclick=()=>{
+ const topic=$("localTopic").value.trim();if(!topic)return msg("localPlan","Enter a topic first.","error");
+ const cat=$("localCategory").value,lang=$("localLanguage").value;
+ const templates={
+ general:["Aaj ki ye baat aapko zaroor jaan-ni chahiye!","Chaliye dekhte hain: "+topic,"Is detail ko miss mat karna.","Aapka kya opinion hai? Comment mein batao."],
+ travel:["Kabhi is jagah ko explore kiya hai?","Aaj chalte hain: "+topic,"Yahan ka view aur experience kamaal ka hai.","Is place ko apni list mein save kar lo!"],
+ facts:["Kya aapko ye interesting fact pata tha?","Aaj jaanenge: "+topic,"Ye chhoti si detail bahut log nahi jaante.","Aise facts ke liye follow karein."],
+ motivation:["Ek baat hamesha yaad rakhna.",""+topic,"Chhote steps bhi bade results laate hain.","Aaj se shuruaat karo. Rukna mat!"],
+ story:["Har kahani ki ek shuruaat hoti hai…",""+topic,"Lekin asli twist ab aata hai.","Aap hote to kya karte?"],
+ business:["Aapke liye ek useful update!",""+topic,"Quality aur value dono par dhyan dein.","Details ke liye message karein."],
+ news:["Aaj ki important update:",""+topic,"Aage badhne se pehle details verify karein.","Reliable updates ke liye follow karein."],
+ comedy:["Socha kuch aur tha…",""+topic,"Aur phir jo hua, woh unexpected tha!","Tag that friend 😂"]
+ };
+ const lines=templates[cat]||templates.general;
+ const hindi=lang==="Hindi",english=lang==="English";
+ const intro=hindi?"Is topic par ek short reel dekhiye: ":english?"A quick reel about: ":"Quick reel on: ";
+ const output=[intro+topic,...lines].join("\\n\\n");
+ const caption=(hindi?"Aaj ka topic: ":english?"Today's topic: ":"Aaj ka topic: ")+topic+"\\n\\nAapki rai kya hai? Comment mein batayein.";
+ const tags="#Reels #InstagramReels #"+(cat==="travel"?"Travel":cat==="facts"?"Facts":cat==="motivation"?"Motivation":cat==="business"?"Business":"Trending")+" #DesiCentral";
+ $("localPlan").textContent="SCRIPT\\n"+output+"\\n\\nCAPTION\\n"+caption+"\\n\\nHASHTAGS\\n"+tags;
+ $("freeTitle").value=topic;
+ $("localPlan").dataset.copy=output+"\\n\\n"+caption+"\\n"+tags;
+};
+\n$("freePhotos").onchange=()=>{const files=freeFiles();$("freePreview").textContent=files.length+" photo(s) selected. "+(files.length<3?"3 or more photos recommended.":"Ready to create your vertical reel.");$("freeDownload").classList.add("hide")};
 $("renderFreeBtn").onclick=async()=>{
  const files=freeFiles();if(!files.length)return msg("freeRenderStatus","Please select at least one photo.","error");
  const btn=$("renderFreeBtn");btn.disabled=true;btn.textContent="Rendering on your device…";$("freeDownload").classList.add("hide");
