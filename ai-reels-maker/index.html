@@ -101,7 +101,8 @@ $("localPlanBtn").onclick=()=>{
  $("freeTitle").value=topic;
  $("localPlan").dataset.copy=output+"\\n\\n"+caption+"\\n"+tags;
 };
-\n$("freePhotos").onchange=()=>{const files=freeFiles();$("freePreview").textContent=files.length+" photo(s) selected. "+(files.length<3?"3 or more photos recommended.":"Ready to create your vertical reel.");$("freeDownload").classList.add("hide")};
+
+$("freePhotos").onchange=()=>{const files=freeFiles();$("freePreview").textContent=files.length+" photo(s) selected. "+(files.length<3?"3 or more photos recommended.":"Ready to create your vertical reel.");$("freeDownload").classList.add("hide")};
 $("renderFreeBtn").onclick=async()=>{
  const files=freeFiles();if(!files.length)return msg("freeRenderStatus","Please select at least one photo.","error");
  const btn=$("renderFreeBtn");btn.disabled=true;btn.textContent="Rendering on your device…";$("freeDownload").classList.add("hide");
