@@ -145,6 +145,7 @@ $("renderFreeBtn").onclick=async()=>{
  }catch(e){msg("freeRenderStatus",e.message||"Could not export this reel.","error")}
  finally{cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close().catch(()=>{});btn.disabled=false;btn.textContent="Create & export free reel"}
 };
-\n$("copyBtn").onclick=async()=>{if(!currentPlan)return;const t=[currentPlan.title,currentPlan.hook,...(currentPlan.scenes||[]).map((s,i)=>"Scene "+(i+1)+": "+s.narration+"\nVisual: "+s.visual_prompt),currentPlan.caption,(currentPlan.hashtags||[]).join(" ")].join("\n\n");await navigator.clipboard.writeText(t);$("copyBtn").textContent="Copied!"};
+
+$("copyBtn").onclick=async()=>{if(!currentPlan)return;const t=[currentPlan.title,currentPlan.hook,...(currentPlan.scenes||[]).map((s,i)=>"Scene "+(i+1)+": "+s.narration+"\nVisual: "+s.visual_prompt),currentPlan.caption,(currentPlan.hashtags||[]).join(" ")].join("\n\n");await navigator.clipboard.writeText(t);$("copyBtn").textContent="Copied!"};
 $("newBtn").onclick=()=>{$("topic").value="";$("resultPanel").classList.add("hide");window.scrollTo({top:0,behavior:"smooth"})};
 </script></body></html>
