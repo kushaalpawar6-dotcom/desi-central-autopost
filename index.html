@@ -4,46 +4,59 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AutoPost Studio — Desi Central</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101114;color:#f5f5f5;font:15px system-ui,-apple-system,Arial;padding:18px}
-main{max-width:760px;margin:auto}.top{margin-bottom:18px}h1{font-size:25px;margin:0 0 5px}.muted{color:#a8a8b2;font-size:13px}
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#f5f5f5;font:15px system-ui,-apple-system,Arial;padding:16px}
+main{max-width:760px;margin:auto}.top{margin:4px 0 18px}h1{font-size:25px;margin:0 0 5px}.muted{color:#a8a8b2;font-size:13px;line-height:1.45}
 .panel{background:#1b1c22;border:1px solid #30313a;border-radius:16px;padding:16px;margin:14px 0}
-label{display:block;font-weight:650;margin:12px 0 7px}input,textarea,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;border:1px solid #454650;background:#111217;color:white}
-textarea{min-height:76px;resize:vertical}button{background:#f4d21f;color:#111;font-weight:800;border:0;margin-top:12px}
-canvas{width:100%;height:auto;border-radius:12px;background:#000;display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-weight:700;margin:12px 0 7px}input,textarea,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;border:1px solid #454650;background:#111217;color:white}
+textarea{min-height:70px;resize:vertical}button{background:#f4d21f;color:#111;font-weight:850;border:0;margin-top:12px;cursor:pointer}
+canvas{width:100%;height:auto;border-radius:10px;background:#000;display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:500px){body{padding:12px}.row{grid-template-columns:1fr}}
-</style></head><body><main>
-<div class="top"><h1>AutoPost Studio</h1><div class="muted">DESI CENTRAL · Instagram post maker · 4:5 (1080 × 1350)</div></div>
+</style></head>
+<body><main>
+<div class="top"><h1>AutoPost Studio</h1><div class="muted">DESI CENTRAL · Automatic Instagram post maker · 4:5 (1080 × 1350)</div></div>
 <div class="panel">
-<label>1. Upload horizontal photo</label><input id="photo" type="file" accept="image/*">
-<label>2. Upload Desi Central logo (PNG recommended)</label><input id="logo" type="file" accept="image/*">
-<label>Headline</label><textarea id="headline" placeholder="Type your yellow headline here">Your headline goes here</textarea>
-<label>Bottom caption</label><textarea id="caption" placeholder="Type your white caption here">Your caption goes here</textarea>
-<div class="row"><div><label>Logo corner</label><select id="position"><option value="auto">Auto select</option><option value="left">Top left</option><option value="right">Top right</option></select></div><div><label>Logo size</label><select id="logosize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div></div>
+<div class="muted">New layout follows your edited reference: bold yellow headline, large photo collage, Desi Central logo on the photo, and bold white caption.</div>
+<label>1. Upload your photo / collage</label><input id="photo" type="file" accept="image/*">
+<label>2. Upload Desi Central transparent logo (PNG)</label><input id="logo" type="file" accept="image/*">
+<label>Headline (yellow, top)</label><textarea id="headline" placeholder="Example: Motivation Speakers are becoming rich\nThis is motivating 😂"></textarea>
+<label>Bottom caption (white)</label><textarea id="caption" placeholder="Write the post caption here"></textarea>
+<div class="row"><div><label>Logo position</label><select id="position"><option value="auto">Auto choose clear corner</option><option value="left">Top left</option><option value="right">Top right</option></select></div><div><label>Logo size</label><select id="logosize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div></div>
 <button id="preview">Update preview</button>
 </div>
-<div class="panel"><label>Preview</label><canvas id="canvas" width="1080" height="1350"></canvas><button id="download">Download PNG</button><div class="muted" style="margin-top:9px">Tip: For best result, upload the same Desi Central transparent PNG logo each time.</div></div>
+<div class="panel"><label>Preview · final 4:5 design</label><canvas id="canvas" width="1080" height="1350"></canvas><button id="download">Download PNG</button><div class="muted" style="margin-top:9px">For best result, upload a photo collage and your transparent Desi Central logo. Preview updates as you type.</div></div>
 </main>
 <script>
-const $=id=>document.getElementById(id), c=$('canvas'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d');
 let photo=null,logo=null;
-function load(file,cb){if(!file)return;let u=URL.createObjectURL(file),im=new Image();im.onload=()=>{cb(im);URL.revokeObjectURL(u);draw()};im.src=u}
+function load(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{cb(im);URL.revokeObjectURL(u);draw()};im.onerror=()=>URL.revokeObjectURL(u);im.src=u}
 $('photo').onchange=e=>load(e.target.files[0],im=>photo=im);
 $('logo').onchange=e=>load(e.target.files[0],im=>logo=im);
 $('preview').onclick=draw;
-function wrap(text,max,font){ctx.font=font;let words=text.split(/\s+/),lines=[],line='';for(let w of words){let t=line?line+' '+w:w;if(ctx.measureText(t).width>max&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
+for(const id of ['headline','caption','position','logosize'])$(id).addEventListener('input',draw);
+function linesFor(text,max,font){ctx.font=font;const words=text.trim().split(/\s+/).filter(Boolean),out=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out}
 function draw(){
-ctx.fillStyle='#050505';ctx.fillRect(0,0,1080,1350);
-let headline=$('headline').value.trim()||' ';
-let hf='bold 65px Arial';ctx.fillStyle='#f6d51f';ctx.textAlign='center';
-let hl=wrap(headline,980,hf);let hsize=65;if(hl.length>3){hsize=52;hf=`bold ${hsize}px Arial`;hl=wrap(headline,980,hf)}
-ctx.font=hf;let y=65;for(let line of hl.slice(0,4)){ctx.fillText(line,540,y+hsize);y+=hsize+8}
-let py=Math.max(250,y+24),ph=650;
-if(photo){let scale=Math.max(1080/photo.width,ph/photo.height),w=photo.width*scale,h=photo.height*scale;ctx.save();ctx.beginPath();ctx.rect(0,py,1080,ph);ctx.clip();ctx.drawImage(photo,(1080-w)/2,py+(ph-h)/2,w,h);ctx.restore()}
-else{ctx.fillStyle='#24252b';ctx.fillRect(0,py,1080,ph);ctx.fillStyle='#aaa';ctx.font='32px Arial';ctx.fillText('Upload your horizontal photo',540,py+330)}
-if(logo){let side=$('position').value;if(side==='auto'){side='left';if(photo){let tmp=document.createElement('canvas');tmp.width=photo.width;tmp.height=photo.height;let t=tmp.getContext('2d');t.drawImage(photo,0,0);let d=t.getImageData(0,0,tmp.width,tmp.height).data;let sums=[0,0];for(let yy=0;yy<Math.min(100,tmp.height);yy+=5)for(let xx=0;xx<tmp.width;xx+=5){let k=(yy*tmp.width+xx)*4;let v=(d[k]+d[k+1]+d[k+2])/3;sums[xx<tmp.width/2?0:1]+=v}side=sums[0]>sums[1]?'left':'right'}}
-let sz=$('logosize').value==='small'?105:$('logosize').value==='large'?175:140;let x=side==='left'?35:1080-sz-35;ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=15;ctx.drawImage(logo,x,py+28,sz,sz);ctx.restore()}
-let cap=$('caption').value.trim();ctx.fillStyle='#fff';ctx.textAlign='center';let cf='bold 43px Arial',cl=wrap(cap,980,cf);if(cl.length>4){cf='bold 36px Arial';cl=wrap(cap,980,cf)}ctx.font=cf;let cy=py+ph+62;for(let line of cl.slice(0,5)){ctx.fillText(line,540,cy);cy+=55}
+ const W=1080,H=1350,photoY=260,photoH=820,captionY=1110;
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ // Headline: large, centered, yellow, matching the reference.
+ const headline=$('headline').value.trim();let fs=72,font='900 '+fs+'px "Arial Black",Impact,Arial,sans-serif';
+ let hl=linesFor(headline,1000,font);
+ while((hl.length>3||hl.some(s=>{ctx.font=font;return ctx.measureText(s).width>1000}))&&fs>48){fs-=2;font='900 '+fs+'px "Arial Black",Impact,Arial,sans-serif';hl=linesFor(headline,1000,font)}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffdf00';ctx.font=font;
+ const lineH=fs*1.16,total=hl.length*lineH,startY=photoY/2-total/2+lineH/2;
+ hl.slice(0,3).forEach((s,i)=>ctx.fillText(s,W/2,startY+i*lineH));
+ // Large central image panel.
+ if(photo){const scale=Math.max(W/photo.width,photoH/photo.height),dw=photo.width*scale,dh=photo.height*scale;ctx.save();ctx.beginPath();ctx.rect(0,photoY,W,photoH);ctx.clip();ctx.drawImage(photo,(W-dw)/2,photoY+(photoH-dh)/2,dw,dh);ctx.restore()}
+ else{ctx.fillStyle='#222';ctx.fillRect(0,photoY,W,photoH);ctx.fillStyle='#aaa';ctx.font='32px Arial';ctx.fillText('Upload your photo / collage',W/2,photoY+photoH/2)}
+ // Choose a corner with more visual breathing room using average brightness as a simple heuristic.
+ if(logo){let side=$('position').value;if(side==='auto'&&photo){try{const sample=document.createElement('canvas');sample.width=photo.width;sample.height=photo.height;const sctx=sample.getContext('2d',{willReadFrequently:true});sctx.drawImage(photo,0,0);const sw=Math.max(1,Math.floor(photo.width*.28)),sh=Math.max(1,Math.floor(photo.height*.28));const left=sctx.getImageData(0,0,sw,sh).data,right=sctx.getImageData(photo.width-sw,0,sw,sh).data;const avg=a=>{let n=0;for(let i=0;i<a.length;i+=16)n+=(a[i]+a[i+1]+a[i+2])/3;return n/(a.length/16)};side=avg(left)>avg(right)?'left':'right'}catch(e){side='left'}}if(side==='auto')side='left';
+ const target=$('logosize').value==='small'?125:$('logosize').value==='large'?190:160,ratio=logo.width/logo.height,lw=ratio>=1?target:target*ratio,lh=ratio>=1?target/ratio:target,x=side==='left'?24:W-lw-24,y=photoY+22;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=14;ctx.drawImage(logo,x,y,lw,lh);ctx.restore()}
+ // Caption: large bold white text in the bottom black band.
+ const caption=$('caption').value.trim();let cf=58,capFont='900 '+cf+'px "Arial Black",Impact,Arial,sans-serif',cl=linesFor(caption,1000,capFont);
+ while((cl.length>3||cl.some(s=>{ctx.font=capFont;return ctx.measureText(s).width>1000}))&&cf>40){cf-=2;capFont='900 '+cf+'px "Arial Black",Impact,Arial,sans-serif';cl=linesFor(caption,1000,capFont)}
+ ctx.fillStyle='#fff';ctx.font=capFont;ctx.textAlign='center';ctx.textBaseline='middle';const capLine=cf*1.2,capTotal=cl.length*capLine,capStart=captionY+(240-capTotal)/2+capLine/2;
+ cl.slice(0,3).forEach((s,i)=>ctx.fillText(s,W/2,capStart+i*capLine));
 }
-$('download').onclick=()=>{draw();let a=document.createElement('a');a.download='Desi-Central-Post.png';a.href=c.toDataURL('image/png');a.click()};
+$('download').onclick=()=>{draw();const a=document.createElement('a');a.download='Desi-Central-Post.png';a.href=c.toDataURL('image/png');a.click()};
 draw();
 </script></body></html>
